@@ -16,8 +16,8 @@
 | **Tail Emission** | 10,000 SOQ/block (perpetual after block 600,000) |
 | **Premine** | None — 0% premine, no ICO |
 | **Signatures** | Dilithium ML-DSA-44 (NIST FIPS 204) |
-| **Mainnet Port** | 33388 |
-| **Testnet Port** | 44556 |
+| **Stagenet Port** | 44556 |
+| **RPC Port** | 44555 |
 
 ---
 
@@ -39,17 +39,18 @@ CPU and GPU mining is technically possible but **not recommended** — Scrypt AS
 
 ---
 
-## 2. Solo Mining
+## 2. Solo Mining (SOQ Solo Miner)
+
+The **SOQ Solo Miner** is a lightweight stratum proxy included in every release. It sits between your ASIC and your node — all block rewards go directly to your wallet. Zero pool fees.
 
 ### Step 1: Install the Node
-The fastest way to get started:
 
 ```bash
 # One-line install (Linux & macOS)
 curl -sSL https://soqu.org/install.sh | bash
 
 # Or use Docker
-docker run -d -p 33388:33388 soqucoin/soqucoin
+docker run -d -p 44556:44556 soqucoin/soqucoin
 ```
 
 For manual installation and binaries, see the [Download Page](https://soqu.org/download.html) or the [Run a Node](https://github.com/soqucoin/soqucoin/wiki/node-soqucoin) wiki page.
@@ -69,38 +70,51 @@ Add these settings:
 server=1
 listen=1
 
-# RPC (required for mining software)
-rpcuser=soquminer
+# RPC (required for solo miner)
+rpcuser=soqucoin
 rpcpassword=YOUR_STRONG_PASSWORD_HERE
 rpcallowip=127.0.0.1
-rpcport=33389
+rpcport=44555
 
-# Performance tuning for mining
+# Performance tuning
 rpcworkqueue=128
 rpcthreads=8
+
+# ZMQ (required for solo miner block notifications)
+zmqpubhashblock=tcp://127.0.0.1:28332
 ```
 
-### Step 3: Start the Node
+### Step 3: Start the Node & Solo Miner
 
 ```bash
+# Start the node
 soqucoind -daemon
-```
 
-Wait for the blockchain to sync:
-
-```bash
+# Wait for sync
 soqucoin-cli getblockchaininfo
+
+# Download the solo miner from the latest release
+# https://github.com/soqucoin/soqucoin/releases/latest
+
+# Configure the solo miner
+cp config.example.json config.json
+nano config.json  # Set rpc_password and reward_to address
+
+# Run the solo miner
+./soq-solo-miner config.json
 ```
 
 ### Step 4: Connect Your Miner
 
-Point your Scrypt miner to your node's RPC endpoint:
+Point your Scrypt ASIC to the solo miner's stratum port:
 
 | Setting | Value |
 |---------|-------|
-| **URL** | `http://127.0.0.1:33389` |
-| **Username** | Your `rpcuser` value |
-| **Password** | Your `rpcpassword` value |
+| **URL** | `stratum+tcp://YOUR_IP:3333` |
+| **Worker** | `YOUR_SOQ_ADDRESS.rigname` |
+| **Password** | `x` (anything) |
+
+> 📖 **[Full Solo Mining Guide](https://soqu.org/docs/mining/solo-mining/)** — includes difficulty tuning, systemd service setup, and troubleshooting.
 
 ---
 

@@ -41,7 +41,7 @@ CPU and GPU mining is technically possible but **not recommended** — Scrypt AS
 
 ## 2. Solo Mining (SOQ Solo Miner)
 
-The **SOQ Solo Miner** is a lightweight stratum proxy included in every release. It sits between your ASIC and your node — all block rewards go directly to your wallet. Zero pool fees.
+The **SOQ Solo Miner** is a lightweight stratum proxy included in every release. It sits between your ASIC and your node, and all block rewards go directly to your wallet. Zero pool fees.
 
 ### Step 1: Install the Node
 
@@ -114,7 +114,7 @@ Point your Scrypt ASIC to the solo miner's stratum port:
 | **Worker** | `YOUR_SOQ_ADDRESS.rigname` |
 | **Password** | `x` (anything) |
 
-> 📖 **[Full Solo Mining Guide](https://soqu.org/docs/mining/solo-mining/)** — includes difficulty tuning, systemd service setup, and troubleshooting.
+> 📖 **[Full Solo Mining Guide](https://soqu.org/docs/mining/solo-mining/)** with difficulty tuning, systemd service setup, and troubleshooting.
 
 ---
 

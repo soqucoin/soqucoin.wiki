@@ -1,6 +1,6 @@
 # 🌐 Run a Soqucoin Node
 
-> **Help secure the world's first post-quantum blockchain.** Running a full node validates transactions, relays blocks, and strengthens the network — no mining hardware required.
+> **Help secure the world's first post-quantum blockchain.** Running a full node validates transactions, relays blocks, and strengthens the network. No mining hardware required.
 
 ---
 
@@ -11,8 +11,8 @@
 | **Consensus** | Scrypt PoW + AuxPoW |
 | **Signatures** | Dilithium ML-DSA-44 (NIST FIPS 204) |
 | **Block Time** | 60 seconds |
-| **Mainnet Port** | 33388 |
-| **Testnet Port** | 44556 |
+| **P2P Port** | 44556 |
+| **RPC Port** | 44555 |
 | **Address Format** | Bech32m (`soq1...`) |
 | **Data Directory** | `~/.soqucoin/` |
 
@@ -38,7 +38,7 @@
 
 ```bash
 docker run -d --name soqucoin-node \
-  -p 33388:33388 \
+  -p 44556:44556 \
   -v soqucoin-data:/root/.soqucoin \
   soqucoin/soqucoin
 ```
@@ -112,24 +112,29 @@ nano ~/.soqucoin/soqucoin.conf
 server=1
 listen=1
 
-# Mainnet (default)
-# For testnet, add: testnet=1
+# Network
+port=44556
 
 # Seed nodes for initial peer discovery
-# (automatic via DNS seeders on mainnet)
+# (automatic via DNS seeders)
 ```
 
-### If You Also Want to Mine
+### If You Also Want to Mine (Solo)
+
+These settings enable the [SOQ Solo Miner](https://soqu.org/docs/mining/solo-mining/):
 
 ```ini
 server=1
 listen=1
-rpcuser=soquminer
+rpcuser=soqucoin
 rpcpassword=YOUR_STRONG_PASSWORD_HERE
 rpcallowip=127.0.0.1
-rpcport=33389
+rpcport=44555
 rpcworkqueue=128
 rpcthreads=8
+
+# ZMQ (required for solo miner)
+zmqpubhashblock=tcp://127.0.0.1:28332
 ```
 
 ---
@@ -171,34 +176,29 @@ soqucoin-cli stop
 
 | Type | Description | Port Forwarding |
 |------|-------------|-----------------|
-| **Full Node** | Validates all transactions and blocks. The backbone of the network. | Recommended (port 33388) |
+| **Full Node** | Validates all transactions and blocks. The backbone of the network. | Recommended (port 44556) |
 | **Pruned Node** | Full validation with reduced storage. Keeps only recent blocks. | Optional |
 | **Seed Node** | Public entry point for new nodes joining the network. | Required |
 
 ### Enable Port Forwarding (Recommended)
 
-To accept inbound connections and help the network, forward **port 33388** (mainnet) or **port 44556** (testnet) on your router to your node's local IP.
+To accept inbound connections and help the network, forward **port 44556** on your router to your node's local IP.
 
 ---
 
-## 6. Testnet
+## 6. Regtest (Local Development)
 
-To run a testnet node for development and testing:
+For local development and testing, use regtest mode:
 
 ```bash
-soqucoind -testnet -daemon
+soqucoind -regtest -daemon
 ```
 
-Or in your config:
+Regtest lets you generate blocks instantly for testing:
 
-```ini
-testnet=1
+```bash
+soqucoin-cli -regtest generatetoaddress 10 $(soqucoin-cli -regtest getnewaddress)
 ```
-
-- **Testnet Dashboard:** [soqu.org/testnet](https://soqu.org/testnet)
-- **Testnet Port:** 44556
-
-> ⚠️ Testnet coins have no monetary value.
 
 ---
 
@@ -230,7 +230,7 @@ soqucoin-cli uptime
 
 | Issue | Solution |
 |-------|----------|
-| **Node not syncing** | Check internet connection; verify port 33388 is not blocked by firewall |
+| **Node not syncing** | Check internet connection; verify port 44556 is not blocked by firewall |
 | **No peers found** | Ensure `listen=1` in config; try restarting the node |
 | **RPC connection refused** | Verify `server=1` and correct `rpcuser`/`rpcpassword` in config |
 | **Disk full** | Enable pruning: add `prune=550` to config (keeps ~550 MB) |
@@ -240,10 +240,10 @@ soqucoin-cli uptime
 
 ## 9. Why Run a Node?
 
-- **🔒 Verify your own transactions** — Don't trust, verify.
-- **🌍 Strengthen the network** — More nodes = more decentralized = more secure.
-- **⚡ Faster transaction validation** — Direct access, no third-party relay.
-- **🏆 Community recognition** — Node operators are tracked on the [testnet leaderboard](https://soqu.org/testnet).
+- **🔒 Verify your own transactions.** Don't trust, verify.
+- **🌍 Strengthen the network.** More nodes = more decentralized = more secure.
+- **⚡ Faster transaction validation.** Direct access, no third-party relay.
+- **⛏️ Enable solo mining.** Run the [SOQ Solo Miner](https://soqu.org/docs/mining/solo-mining/) and mine blocks directly to your wallet.
 
 ---
 
